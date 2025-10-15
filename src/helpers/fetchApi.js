@@ -1,0 +1,61 @@
+/**
+ * cette partie c'est ou il y a la logique pour interagir avec la base de donees
+ * @la ou il  y a des link signifie qu on veut  appeler notre backend
+ */
+
+
+import AsyncStorage from "@react-native-async-storage/async-storage";
+// import cache from "../utils/cache";
+export const API_URL = false
+          ? "http://dev.mediabox.bi:1441"
+          : "http://192.168.216.1:8000";
+          //  : "http://192.168.43.57:3000";
+
+          
+/**
+ * consomer une api avec les options par défaut
+ * @param {string} url - le lien à appeler
+ * @param {object} options - autres options comme les headers et le body
+ * @returns {Promise
+ }
+ */
+const initialOptions = {
+          method: 'GET',
+          cacheData: false,
+          checkInCacheFirst: false
+}
+export default async function fetchApi(url, options = initialOptions) {
+          options = {
+                    ...initialOptions,
+                    ...options
+          }
+          const cacheFirst = options.method == "GET" && options.checkInCacheFirst
+          if(cacheFirst) {
+                    const data = await cache.get(url)
+                    if(data) {
+                              return data
+                    }
+          }
+          const userF = await AsyncStorage.getItem("user");
+          const user = JSON.parse(userF);
+          if (user) {
+                    options = {
+                              ...options,
+                              headers: { ...options.headers, authorization: `bearer ${user.token}` },
+                    };
+          }
+          const response = await fetch(API_URL + url, {
+                    ...options,
+          });
+      
+          const canIcache = options.method == "GET" && options.cacheData
+          if (response.ok) {
+                    const data = await response.json();
+                    if(canIcache) {
+                              cache.store(url, data)
+                    }
+                    return data
+          } else {
+                    throw await response.json();
+          }
+}
