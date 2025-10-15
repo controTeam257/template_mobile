@@ -5,7 +5,7 @@ export default class Validation {
       this.customMessages = customMessages;
       this.errors = {};
     }
-  
+
     isValidate() {
       return (
         Object.keys(this.getErrors()).length === 0 &&
